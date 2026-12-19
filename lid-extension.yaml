@@ -1,0 +1,9 @@
+format: 1
+name: playwright
+title: Playwright
+description: >-
+  Playwright and Chromium in the agent's sandbox, so it can run a project's browser tests
+  and drive a browser itself.
+setup: setup.md
+integrations:
+  - integrations/playwright.yaml
