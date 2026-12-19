@@ -1,0 +1,58 @@
+name: playwright
+title: Playwright
+description: >-
+  Playwright and Chromium in the agent's sandbox: a project's own browser tests run with
+  npx playwright, and the agent can drive a browser itself through the Browser MCP server.
+min_size: null
+instructions: |
+  Playwright is installed in this sandbox with Chromium: a pinned `@playwright/mcp`
+  (0.0.87, on the Playwright 1.66.1 release) under `/home/lid/.local/share/lid-playwright`,
+  its Chromium under `~/.cache/ms-playwright`, and the system packages Chromium needs.
+  Screenshots and other output files are saved under `/home/lid/playwright-output` with
+  absolute paths. `browser_snapshot` returns the page as text (the accessibility tree),
+  so read pages that way; a model that accepts images also sees screenshots, but the
+  saved file's absolute path is always in the result.
+
+  For a project's own test suite, its own Playwright version wins: run
+  `npx playwright install chromium` in the project to install that version's browser.
+  The system packages are already installed, so never run `npx playwright install
+  --with-deps`. Each extra Playwright version's browser costs about 0.7 GB. With
+  Playwright 1.59 or older on Node 26 that install hangs: run
+  `npx -y -p node@24 node node_modules/@playwright/test/cli.js install chromium`
+  instead, or upgrade the project to Playwright 1.60 or newer.
+
+  Only Chromium is installed (no Firefox or WebKit). With an `on_demand` attachment,
+  `install_integration` is called once per sandbox to install this. Never put a
+  password in instructions or in a file in the sandbox: a target behind a sign-in is
+  out of scope, and do not use the Browser server's secrets options.
+parameters:
+  - name: mcp
+    title: Browser tools for the agent
+    description: Give the agent the Browser MCP server (playwright-mcp), so it can drive Chromium itself.
+    scope: attachment
+    kind: bool
+    default: true
+files:
+  - path: /home/lid/.local/share/lid-playwright/package.json
+    source: package.json
+    mode: "0644"
+    owner: lid
+    write: boot
+    if_exists: replace
+  - path: /home/lid/.local/share/lid-playwright/package-lock.json
+    source: package-lock.json
+    mode: "0644"
+    owner: lid
+    write: boot
+    if_exists: replace
+scripts:
+  - source: scripts/install.sh
+    run: boot
+    timeout_s: 600
+mcp:
+  - name: browser
+    title: Browser
+    transport: stdio
+    command: "/home/lid/.local/share/lid-playwright/node_modules/.bin/playwright-mcp --headless --browser chromium --isolated --image-responses allow --file-paths absolute --output-dir /home/lid/playwright-output"
+    timeout_s: 120
+    when: {param: mcp}

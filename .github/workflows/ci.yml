@@ -1,0 +1,38 @@
+# CI for the extension: the manifests against the JSON Schemas (epic 99 contract §1.4), a
+# shell lint of the scripts, and the script/setup-guide tests.
+#
+# The schemas belong to lid-profiles (private), so a copy is vendored in schemas/ (see
+# schemas/README.md); the job fails if they are missing.
+#
+# Runners: GitHub-hosted. This repository is public, so it must not use heylid's
+# self-hosted or runs-on runners (a fork's pull request would run on them).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  schema:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install jsonschema==4.23.0 pyyaml==6.0.2
+      - run: python3 -I scripts/validate.py
+
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/lint.sh
+
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install jsonschema==4.23.0 pyyaml==6.0.2
+      - run: scripts/test.sh

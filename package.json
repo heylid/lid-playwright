@@ -1,0 +1,16 @@
+{
+  "name": "lid-playwright",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pinned @playwright/mcp installed by scripts/install.sh into /home/lid/.local/share/lid-playwright. The overrides pin playwright and playwright-core to the 1.66.1 release: every @playwright/mcp release from 0.0.31 on depends on a 1.x alpha build, and the last release-pinned one (0.0.30, playwright 1.54.1) has no playwright-mcp binary, no --browser chromium and no --file-paths, and its playwright hangs on Node 26 (epic 159, PW5 and PW7).",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@playwright/mcp": "0.0.87"
+  },
+  "overrides": {
+    "playwright": "1.66.1",
+    "playwright-core": "1.66.1"
+  }
+}
