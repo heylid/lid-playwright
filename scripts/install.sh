@@ -33,8 +33,25 @@ command -v npm >/dev/null 2>&1 || fail "npm is not on PATH; nothing installed"
 NODE=$(command -v node)
 
 # --- fast path -------------------------------------------------------------
+# The marker and a running server binary are not enough: if this version's browser
+# build was deleted from the cache (setup.md tells users to prune builds when disk
+# is full), the fast path must not claim success while navigation would fail. The
+# expected executable's revision comes from the installed playwright-core's own
+# registry, so exactly this version's build is checked (other versions' builds are
+# neither used nor touched).
+BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"
+BROWSER_EXE=""
+BROWSERS_JSON="$PREFIX/node_modules/playwright-core/browsers.json"
+if [ -f "$BROWSERS_JSON" ]; then
+  REV=$("$NODE" -e 'const b=require(process.argv[1]); const x=b.browsers.find(v=>v.name==="chromium"); if (x) console.log(x.revision)' "$BROWSERS_JSON" 2>/dev/null || true)
+  if [ -n "${REV:-}" ]; then
+    BROWSER_EXE="$BROWSERS_PATH/chromium-$REV/chrome-linux64/chrome"
+  fi
+fi
 if [ -f "$MARKER" ] && [ "$(cat "$MARKER")" = "$PINNED" ] \
-  && [ -x "$SERVER_BIN" ] && timeout 5 "$SERVER_BIN" --version >/dev/null 2>&1; then
+  && [ -x "$SERVER_BIN" ] && timeout 5 "$SERVER_BIN" --version >/dev/null 2>&1 \
+  && [ -n "$BROWSER_EXE" ] && [ -x "$BROWSER_EXE" ]; then
+  mkdir -p "$OUTPUT_DIR" || fail "$OUTPUT_DIR exists and is not a directory; not changing it"
   log "already installed ($PINNED); fast path"
   exit 0
 fi
@@ -66,8 +83,13 @@ fi
 [ -n "$SRC_DIR" ] || fail "package.json and package-lock.json not found in $PREFIX or the repository checkout"
 
 mkdir -p "$PREFIX" "$OUTPUT_DIR"
-cp "$SRC_DIR/package.json" "$PREFIX/package.json"
-cp "$SRC_DIR/package-lock.json" "$PREFIX/package-lock.json"
+# On a real integration run Lid has already written both files into the prefix
+# (SRC_DIR == PREFIX), so copying them onto themselves would fail under set -e.
+# Copy only when they came from somewhere else (a checkout).
+if [ "$SRC_DIR" != "$PREFIX" ]; then
+  cp "$SRC_DIR/package.json" "$PREFIX/package.json"
+  cp "$SRC_DIR/package-lock.json" "$PREFIX/package-lock.json"
+fi
 
 log "npm ci (@playwright/mcp $MCP_VERSION, playwright $PLAYWRIGHT_VERSION) into $PREFIX"
 # npm ci installs only into the prefix's own node_modules (deleting that directory
