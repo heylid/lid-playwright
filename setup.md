@@ -9,8 +9,10 @@ for now (see "What it can't do yet").
 What gets installed, on the sandboxes that use it: a pinned Playwright MCP server
 (`@playwright/mcp` 0.0.87 on the Playwright 1.66.1 release) under
 `~/.local/share/lid-playwright`, Chromium under
-`~/.cache/ms-playwright`, and Chromium's system packages. Installing takes about a
-minute and about 1 GB of disk in the sandbox. The script runs on every boot but is
+`~/.cache/ms-playwright`, and Chromium's system packages. Installing measured
+under a minute (about 40 s with Chromium's system packages already present, a
+little more when apt has to install them) and roughly 1 GB of disk in the sandbox
+including those packages. The script runs on every boot but is
 idempotent: after the first install it exits at once.
 
 ## What Lid asks for
@@ -74,7 +76,7 @@ The browser runs inside the agent's sandbox. It can reach:
 | `npx playwright install chromium` in a project hangs during download/extraction | Playwright 1.59 or older on Node 26 hangs while installing its browser. Upgrade the project to Playwright 1.60 or newer, or run the install under Node 24: `npx -y -p node@24 node node_modules/@playwright/test/cli.js install chromium`. |
 | Should the project install use `--with-deps`? | No. The extension already installed Chromium's system packages with sudo. Run plain `npx playwright install chromium` in the project; `--with-deps` only repeats the apt step. |
 | A screenshot result names a file the agent cannot find | Screenshots are saved under `/home/lid/playwright-output` with absolute paths (`--file-paths absolute`). Look there; do not search the project directory. |
-| The install script failed at boot with a message naming `~/.local/share/lid-playwright/package.json` | Something else already owns that prefix (it is not this extension's). Remove or rename that directory, then retry; the script refuses to overwrite another tool's files. |
+| Boot fails with `file_exists` naming `~/.local/share/lid-playwright/package.json` (or the install script refuses that path) | Something else already owns that prefix (it is not this extension's). Remove or rename that directory, then retry; neither the file step nor the script overwrites another tool's files. |
 | The sandbox ran out of disk installing a browser | Each Playwright version needs its own Chromium (about 0.7 GB). Remove unused versions' builds from `~/.cache/ms-playwright`, and avoid pinning several Playwright versions in one project. |
 | A page behind a sign-in cannot be tested | Out of scope for this extension: there is no credential slot and no password may be placed in the sandbox. Test the signed-out pages, or a deployed preview whose sign-in your organisation has separately settled. |
 | Firefox or WebKit tests fail | Only Chromium is installed. Change the project to Chromium, or wait for a browsers option. |

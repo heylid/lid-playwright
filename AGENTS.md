@@ -24,9 +24,10 @@ and contract C1 bind it. The extension format is lid-system-docs `docs/extension
   1.66.1 release (see README, "The pin"). A bump changes both files and the
   `MCP_VERSION`/`PLAYWRIGHT_VERSION` constants in `scripts/install.sh` together.
 - `scripts/install.sh`: the boot script. Fast path when the marker
-  (`~/.local/share/lid-playwright/.lid-playwright-version`) holds the pins and the
-  server binary runs; otherwise `npm ci` into the prefix, `sudo install-deps
-  chromium`, `install chromium --only-shell`, marker written last.
+  (`~/.local/share/lid-playwright/.lid-playwright-version`) holds the pins, the
+  server binary runs, and this version's browser executable is still in
+  `~/.cache/ms-playwright`; otherwise `npm ci` into the prefix, `sudo install-deps
+  chromium`, `install chromium`, marker written last.
 - `schemas/`: vendored from lid-profiles; never edit here (see `schemas/README.md`).
   Re-vendor when lid-profiles' schemas change, and update the commits named there.
 - `scripts/`: `validate.py`, `lint.sh`, `test.sh`, `test-setup-guide.sh` — what CI runs.
@@ -55,7 +56,10 @@ time scripts/install.sh            # real install into the prefix (sudo apt)
   needs an alpha, that is a decision for the epic, not a quiet change here.
 - **The script defends its settings** (docs/extensions.md): it changes its prefix only
   when the prefix is empty or already its own (the `package.json` name and the marker),
-  and otherwise exits non-zero naming the setting. It never touches a project's
+  and otherwise exits non-zero naming the setting. The shipped `files:` entries use the
+  default `if_exists: fail`, so a foreign `package.json` in the prefix stops the boot
+  at the file step (`file_exists`, exit 73) before the script even runs; the script's
+  own check covers hand runs. It never touches a project's
   `node_modules`, the global npm configuration, or other versions' builds in
   `~/.cache/ms-playwright`. The marker is written last, after every step succeeded.
 - **Contract C1 is fixed:** the MCP command's flags

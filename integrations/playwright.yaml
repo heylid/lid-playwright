@@ -33,18 +33,19 @@ parameters:
     kind: bool
     default: true
 files:
+  # No if_exists: the default (fail) keeps a foreign file in the prefix from being
+  # overwritten: the file step fails with file_exists (exit 73) before the script
+  # runs, while reboots and pin bumps pass via the sandbox's write record.
   - path: /home/lid/.local/share/lid-playwright/package.json
     source: package.json
     mode: "0644"
     owner: lid
     write: boot
-    if_exists: replace
   - path: /home/lid/.local/share/lid-playwright/package-lock.json
     source: package-lock.json
     mode: "0644"
     owner: lid
     write: boot
-    if_exists: replace
 scripts:
   - source: scripts/install.sh
     run: boot

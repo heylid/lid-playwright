@@ -61,8 +61,12 @@ Notes on the files:
 - Files are written before scripts run, so `package.json` and `package-lock.json` are
   already in `/home/lid/.local/share/lid-playwright` when `install.sh` runs; run by
   hand from a checkout, the script falls back to the repository's copies.
-- The script defends its prefix: if `package.json` there is not this extension's, it
-  exits non-zero naming it and changes nothing. It never touches a project's
+- The prefix is defended in two places. The shipped `files:` entries use the default
+  `if_exists: fail`, so a foreign `package.json`/`package-lock.json` in the prefix
+  fails the boot at the file step (`file_exists`, exit 73) before the script runs,
+  while reboots and pin bumps pass via the sandbox's write record. And the script
+  itself refuses a foreign `package.json`, exiting non-zero naming it and changing
+  nothing (that path is what a hand run hits). It never touches a project's
   `node_modules`, the global npm configuration, or other versions' builds in
   `~/.cache/ms-playwright`.
 - Chromium is installed in full (`playwright install chromium`), not headless-shell
