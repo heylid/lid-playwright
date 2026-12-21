@@ -16,7 +16,7 @@ fresh() {
   rm -rf "$tmp/r"
   mkdir -p "$tmp/r"
   cp -r lid-extension.yaml setup.md integrations "$tmp/r/"
-  for d in files scripts; do [ -d "$d" ] && cp -r "$d" "$tmp/r/"; done
+  for d in files scripts skills; do [ -d "$d" ] && cp -r "$d" "$tmp/r/"; done
   for c in credential-types/*/Cargo.toml; do
     [ -f "$c" ] || continue
     mkdir -p "$tmp/r/$(dirname "$c")"
