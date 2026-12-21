@@ -57,3 +57,5 @@ mcp:
     command: "/home/lid/.local/share/lid-playwright/node_modules/.bin/playwright-mcp --headless --browser chromium --isolated --image-responses allow --file-paths absolute --output-dir /home/lid/playwright-output"
     timeout_s: 120
     when: {param: mcp}
+skills:
+  - path: skills/playwright-testing
