@@ -16,7 +16,8 @@
     "credentials": { "type": "array", "maxItems": 4, "items": { "$ref": "#/definitions/slot" } },
     "scripts": { "type": "array", "maxItems": 20, "items": { "$ref": "#/definitions/script" } },
     "files": { "type": "array", "maxItems": 20, "items": { "$ref": "#/definitions/file" } },
-    "mcp": { "type": "array", "maxItems": 4, "items": { "$ref": "#/definitions/mcp" } }
+    "mcp": { "type": "array", "maxItems": 4, "items": { "$ref": "#/definitions/mcp" } },
+    "skills": { "type": "array", "maxItems": 20, "items": { "$ref": "#/definitions/skill" } }
   },
   "definitions": {
     "parameter": {
@@ -161,6 +162,21 @@
         },
         "when": { "$ref": "#/definitions/when" }
       }
+    },
+    "skill": {
+      "description": "SK6: in-repo {path} xor external {repo, commit, path} (commit a full 40-hex pin, never a branch or tag). `files` is inlined by the builder, never written in a manifest. The path/repo patterns mirror the Rust parser (valid_repo_path/valid_repo in lid-extension) as closely as ECMA-256 lookaheads allow; the Rust parser is authoritative.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^(?!/)(?!.*//)(?!.*/$)(?!.*(?:^|/)\\.{1,2}(?:/|$))[A-Za-z0-9._/-]+$" },
+        "repo": { "type": "string", "pattern": "^(?!\\.{1,2}/)[A-Za-z0-9_.-]{1,100}/(?!\\.{1,2}$)[A-Za-z0-9_.-]{1,100}$" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+      },
+      "anyOf": [
+        { "not": { "anyOf": [{ "required": ["repo"] }, { "required": ["commit"] }] } },
+        { "required": ["repo", "commit"] }
+      ]
     }
   }
 }

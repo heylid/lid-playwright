@@ -8,10 +8,10 @@ status=0
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for f in scripts/*.sh; do
-  case "$(basename "$f")" in lint.sh|test.sh|test-setup-guide.sh|validate.py) continue ;; esac
+  case "$(basename "$f")" in lint.sh|test.sh|test-setup-guide.sh|test-skills.sh|validate.py) continue ;; esac
   out="$tmp/$(basename "$f")"
   sed -E "s/\{\{[^}]*\}\}/'x'/g" "$f" > "$out"
   shellcheck --shell=bash "$out" || status=1
 done
-shellcheck scripts/lint.sh scripts/test.sh scripts/test-setup-guide.sh || status=1
+shellcheck scripts/lint.sh scripts/test.sh scripts/test-setup-guide.sh scripts/test-skills.sh || status=1
 exit "$status"

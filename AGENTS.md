@@ -14,8 +14,8 @@ and contract C1 bind it. The extension format is lid-system-docs `docs/extension
 - `integrations/playwright.yaml`: the one integration (contract C1): the `mcp` bool
   attachment parameter (default true), `package.json`/`package-lock.json` shipped as
   files to the install prefix, `scripts/install.sh` (`run: boot`, `timeout_s: 600`),
-  the `browser` MCP server (stdio, `when: {param: mcp}`), and the agent instructions.
-  `min_size: null`. No credential slots (PW1, PW9).
+  the `browser` MCP server (stdio, `when: {param: mcp}`), the in-repo `skills:` declaration,
+  and the agent instructions. `min_size: null`. No credential slots (PW1, PW9).
 - `setup.md`: the setup guide (epic 139; at most 16 KiB, no templates, a `## Failures`
   section). `scripts/validate.py` checks its shape; `scripts/test-setup-guide.sh`
   tests that.
@@ -30,15 +30,22 @@ and contract C1 bind it. The extension format is lid-system-docs `docs/extension
   chromium`, `install chromium`, marker written last.
 - `schemas/`: vendored from lid-profiles; never edit here (see `schemas/README.md`).
   Re-vendor when lid-profiles' schemas change, and update the commits named there.
-- `scripts/`: `validate.py`, `lint.sh`, `test.sh`, `test-setup-guide.sh` — what CI runs.
+- `skills/playwright-testing/`: the in-repo skill bundle (epic 208, SK6) declared on the
+  integration above. `SKILL.md` frontmatter `name` must equal the directory basename
+  (`playwright-testing`) and `description` is at most 1024 chars. No `scripts/` (nothing to
+  run — an exec bit would map to mode `0755` in the baked bundle); `references/troubleshooting.md`
+  only. The builder inlines and validates it at build time; `scripts/validate.py` mirrors the
+  bundle checks locally (frontmatter, name == basename, duplicate names, ≤512 files / ≤1 MiB per
+  file / ≤8 MiB total, text-only, no symlinks) and `scripts/test-skills.sh` tests that.
+- `scripts/`: `validate.py`, `lint.sh`, `test.sh`, `test-setup-guide.sh`, `test-skills.sh` — what CI runs.
 
 ## Commands
 
 ```sh
 pip install jsonschema==4.23.0 pyyaml==6.0.2
-python3 -I scripts/validate.py     # manifests vs schemas + setup guide shape
+python3 -I scripts/validate.py     # manifests vs schemas + setup guide shape + skill bundles
 scripts/lint.sh                    # shellcheck
-scripts/test.sh                    # install-script tests + setup-guide tests
+scripts/test.sh                    # install-script tests + setup-guide tests + skill tests
 time scripts/install.sh            # real install into the prefix (sudo apt)
 ```
 

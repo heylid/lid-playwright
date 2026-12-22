@@ -21,6 +21,10 @@ Attaching the `playwright/playwright` integration to a profile:
   /home/lid/playwright-output`. `browser_snapshot` returns the page as text, and every
   screenshot is saved as a file under `/home/lid/playwright-output` whose absolute path
   is in the result (a model that accepts images also sees the image).
+- carries the in-repo `playwright-testing` skill (epic 208, SK6): declared as
+  `skills: [{path: skills/playwright-testing}]` on the integration and inlined by the
+  builder into `~/.agents/skills/playwright-testing` when attached, so browser-testing
+  tasks load guidance written for these Browser tools (see "How it is laid out").
 
 There is **no credential**: no credential types and no credential slots (PW1, PW9 of the
 epic). A target behind a sign-in is out of scope, and no password ever goes in the
@@ -49,11 +53,12 @@ script reinstalls.
 ```
 lid-extension.yaml          the extension: name, title, description, its setup guide, its integrations
 setup.md                    the setup guide (served to people and to Lid's setup agent)
-integrations/playwright.yaml  the integration: the mcp parameter, files, the boot script, the Browser MCP server, instructions
+integrations/playwright.yaml  the integration: the mcp parameter, files, the boot script, the Browser MCP server, instructions, the in-repo skill
+skills/playwright-testing/  the skill bundle inlined at build time (SKILL.md + references/troubleshooting.md; no scripts/)
 package.json, package-lock.json  the exact pins npm ci installs (shipped to the prefix as integration files)
 scripts/install.sh          the boot script (npm ci, install-deps, Chromium, marker)
 schemas/                    vendored JSON Schemas (see schemas/README.md)
-scripts/validate.py, lint.sh, test.sh, test-setup-guide.sh   what CI runs
+scripts/validate.py, lint.sh, test.sh, test-setup-guide.sh, test-skills.sh   what CI runs
 ```
 
 Notes on the files:
@@ -84,22 +89,23 @@ Notes on the files:
 CI (`.github/workflows/ci.yml`) validates the manifests against the vendored JSON
 Schemas, runs [shellcheck](https://www.shellcheck.net/) on the scripts, and runs
 `scripts/test.sh` (the install script's fast path and prefix defence in a scratch
-prefix, and the setup-guide shape tests). Run them locally with:
+prefix, the setup-guide shape tests, and the skill bundle tests). Run them locally with:
 
 ```sh
 pip install jsonschema==4.23.0 pyyaml==6.0.2
-python3 -I scripts/validate.py     # manifests vs schemas + setup guide shape
+python3 -I scripts/validate.py     # manifests vs schemas + setup guide shape + skill bundles
 scripts/lint.sh                    # shellcheck
-scripts/test.sh                    # script + setup-guide tests
+scripts/test.sh                    # script + setup-guide + skill tests
 ```
 
 The schemas belong to lid-profiles, which is private, so copies are vendored in
 `schemas/` (see [`schemas/README.md`](schemas/README.md)); the schema job fails if
 they are missing. Re-vendor them whenever lid-profiles' schemas change, and update
 the commits named there. `validate.py` checks less than lid-profiles' build does: it
-checks the JSON Schema and that `source` files exist, but not the templates, `when`
-references or the size limits. A manifest that passes CI can still be refused by the
-build.
+checks the JSON Schema, that `source` files exist, the setup guide shape, and the in-repo
+skill bundle (frontmatter `name` == directory basename, file counts/sizes, text-only,
+no symlinks, duplicate names), but not the templates or `when` references. A manifest
+that passes CI can still be refused by the build.
 
 To test the install end to end in a fresh sandbox (Ubuntu 24.04, Node 26):
 

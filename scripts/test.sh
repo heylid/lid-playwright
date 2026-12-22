@@ -123,3 +123,4 @@ grep -qF "is not this extension's" "$tmp/err" || { cat "$tmp/err" >&2; fail "mes
 
 echo "install.sh tests passed"
 scripts/test-setup-guide.sh
+scripts/test-skills.sh
